@@ -50,8 +50,7 @@ class LocalStepCache(StepCache):
         self._init_mem_caches()
 
     def _init_mem_caches(self):
-        self.weak_cache = weakref.WeakValueDictionary()
-        self.strong_cache = collections.OrderedDict()
+        pass
 
     def __getstate__(self):
         """
@@ -67,43 +66,17 @@ class LocalStepCache(StepCache):
         self._init_mem_caches()
 
     def _add_to_cache(self, key: str, o: Any) -> None:
-        if hasattr(o, "__next__"):
-            # We never cache iterators, because they are mutable, storing their current position.
-            return
-
-        self.strong_cache[key] = o
-        self.strong_cache.move_to_end(key)
-        while len(self.strong_cache) > self.LRU_CACHE_MAX_SIZE:
-            del self.strong_cache[next(iter(self.strong_cache))]
-
-        try:
-            self.weak_cache[key] = o
-        except TypeError:
-            pass  # Many native Python objects cannot be referenced weakly, and they throw TypeError when you try
+        pass
 
     def _get_from_cache(self, key: str) -> Optional[Any]:
-        result = self.strong_cache.get(key)
-        if result is not None:
-            self.strong_cache.move_to_end(key)
-            return result
-        try:
-            return self.weak_cache[key]
-        except KeyError:
-            return None
+        pass
 
     def _remove_from_cache(self, key: str) -> None:
         # check and remove from strong cache
-        if key in self.strong_cache:
-            del self.strong_cache[key]
-            assert key not in self.strong_cache
-
-        # check and remove from weak cache
-        if key in self.weak_cache:
-            del self.weak_cache[key]
-            assert key not in self.weak_cache
+        pass
 
     def _metadata_path(self, step_or_unique_id: Union[Step, StepInfo, str]) -> Path:
-        return self.step_dir(step_or_unique_id) / self.METADATA_FILE_NAME
+        pass
 
     def __contains__(self, step: object) -> bool:
         if (isinstance(step, Step) and step.cache_results) or (

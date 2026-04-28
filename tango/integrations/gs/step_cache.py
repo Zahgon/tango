@@ -53,18 +53,14 @@ class GSStepCache(RemoteStepCache):
 
     @property
     def client(self):
-        return self._client
+        pass
 
     def _step_result_remote(self, step: Union[Step, StepInfo]) -> Optional[GSArtifact]:
         """
         Returns a `GSArtifact` object containing the details of the step.
         This only returns if the step has been finalized (committed).
         """
-        try:
-            artifact = self.client.get(self.Constants.step_artifact_name(step))
-            return artifact if artifact.committed else None
-        except GSArtifactNotFound:
-            return None
+        pass
 
     def _upload_step_remote(self, step: Step, objects_dir: Path) -> GSArtifact:
         """
@@ -87,10 +83,7 @@ class GSStepCache(RemoteStepCache):
         """
         Downloads the step's output from remote location.
         """
-        try:
-            self.client.download(step_result, target_dir)
-        except GSArtifactNotFound:
-            raise RemoteNotFoundError()
+        pass
 
     def __len__(self):
         """

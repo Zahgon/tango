@@ -82,20 +82,14 @@ class TangoGlobalSettings(FromParams):
         Initialize the config from a given configuration file, or falls back to returning
         the default configuration if no file is given.
         """
-        if path is not None:
-            path = Path(path)
-            if not path.is_file():
-                raise FileNotFoundError(path)
-            return cls.from_file(path)
-        else:
-            return cls.default()
+        pass
 
     @property
     def path(self) -> Optional[Path]:
         """
         The path to the file the config was read from.
         """
-        return self._path
+        pass
 
     @classmethod
     def from_file(cls, path: PathOrStr) -> "TangoGlobalSettings":

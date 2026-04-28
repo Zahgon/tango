@@ -344,56 +344,14 @@ class GSClient:
         """
         Writes the contents of the remote artifact to the `target_dir`.
         """
-        assert (
-            self.storage.bucket(self.bucket_name)
-            .blob(self._gs_path(artifact.artifact_path, self.placeholder_file))
-            .exists()
-        )
-
-        def _fetch_blob(blob: storage.Blob):
-            source_path = blob.name.replace(artifact.artifact_path + "/", "")
-            target_path = os.path.join(target_dir, source_path)
-            if not os.path.exists(os.path.dirname(target_path)):
-                os.mkdir(os.path.dirname(target_path))
-            blob.download_to_filename(target_path)
-
-        import concurrent.futures
-
-        bucket = self.storage.bucket(self.bucket_name)
-        # We may not need updates that frequently, with list_blobs(prefix).
-        # bucket.update()
-
-        try:
-            with concurrent.futures.ThreadPoolExecutor(
-                max_workers=self.NUM_CONCURRENT_WORKERS, thread_name_prefix="GSClient.download()-"
-            ) as executor:
-                download_futures = []
-                prefix = self._gs_path(artifact.artifact_path)
-                for blob in bucket.list_blobs(prefix=prefix):
-                    download_futures.append(executor.submit(_fetch_blob, blob))
-                for future in concurrent.futures.as_completed(download_futures):
-                    future.result()
-        except exceptions.NotFound:
-            raise GSArtifactWriteError()
+        pass
 
     def artifacts(self, prefix: str, uncommitted: bool = True) -> List[GSArtifact]:
         """
         Lists all the artifacts within the remote storage, based on
         `match` and `uncommitted` criteria. These can include steps and runs.
         """
-        list_of_artifacts = []
-        prefix = self._gs_path(prefix)
-        for folder_name in self.storage.list_blobs(
-            self.bucket_name, prefix=prefix, delimiter="/"
-        )._get_next_page_response()["prefixes"]:
-            artifact = self._convert_blobs_to_artifact(
-                list(self.storage.list_blobs(self.bucket_name, prefix=folder_name))
-            )
-            if not uncommitted:
-                if not artifact.committed:
-                    continue
-            list_of_artifacts.append(artifact)
-        return list_of_artifacts
+        pass
 
 
 def get_credentials(credentials: Optional[Union[str, Credentials]] = None) -> Credentials:

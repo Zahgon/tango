@@ -58,7 +58,7 @@ class DetHashFromInitParams(CustomDetHash):
 
     def det_hash_object(self) -> Any:
         """Returns a copy of the parameters that were passed to the class instance's ``__init__()`` method."""
-        return self._det_hash_object
+        pass
 
 
 class DetHashWithVersion(CustomDetHash):
@@ -88,10 +88,7 @@ class DetHashWithVersion(CustomDetHash):
         """
         Returns a tuple of :attr:`~tango.common.det_hash.DetHashWithVersion.VERSION` and this instance itself.
         """
-        if self.VERSION is not None:
-            return self.VERSION, self
-        else:
-            return None  # When you return `None` from here, it falls back to just hashing the object itself.
+        pass
 
 
 _PICKLE_PROTOCOL = 4
@@ -118,31 +115,7 @@ class _DetHashPickler(dill.Pickler):
         self.recursively_pickled_ids[id(obj)] -= 1
 
     def persistent_id(self, obj: Any) -> Any:
-        if isinstance(obj, CustomDetHash) and self.recursively_pickled_ids[id(obj)] <= 1:
-            det_hash_object = obj.det_hash_object()
-            if det_hash_object is not None:
-                return obj.__class__.__module__, obj.__class__.__qualname__, det_hash_object
-            else:
-                return None
-        elif isinstance(obj, type):
-            return obj.__module__, obj.__qualname__
-        elif callable(obj):
-            if hasattr(obj, "__module__") and hasattr(obj, "__qualname__"):
-                return obj.__module__, obj.__qualname__
-            else:
-                return None
-        elif ndarray is not None and isinstance(obj, ndarray):
-            # It's unclear why numpy arrays don't pickle in a consistent way.
-            return obj.dumps()
-        elif TorchTensor is not None and isinstance(obj, TorchTensor):
-            # It's unclear why torch tensors don't pickle in a consistent way.
-            import torch
-
-            with io.BytesIO() as buffer:
-                torch.save(obj, buffer, pickle_protocol=_PICKLE_PROTOCOL)
-                return buffer.getvalue()
-        else:
-            return None
+        pass
 
 
 def det_hash(o: Any) -> str:

@@ -148,9 +148,7 @@ def _generate(
         return result
 
     def prepare_batch_with_prefix(prompts: List[str]) -> Dict[str, torch.Tensor]:
-        if len(prefix) > 0:
-            prompts = [f"{prefix} {t}" for t in prompts]
-        return prepare_batch_without_prefix(prompts)
+        pass
 
     prepare_batch_fn = prepare_batch_with_prefix
     num_prefix_tokens: Optional[int] = None
@@ -231,13 +229,7 @@ def _generate(
 
 
 def _generate_with_model_name(model_name: str, *args, **kwargs) -> Iterable[List[str]]:
-    try:
-        model = AutoModelForSeq2SeqLM.from_pretrained(model_name)
-    except ValueError:
-        model = AutoModelForCausalLM.from_pretrained(model_name)
-
-    tokenizer = AutoTokenizer.from_pretrained(model_name)
-    return _generate(model, tokenizer, *args, **kwargs)
+    pass
 
 
 @Step.register("transformers::run_generation")

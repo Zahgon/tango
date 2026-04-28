@@ -236,26 +236,7 @@ class Workspace(Registrable):
         :raises NotImplementedError: If a workspace doesn't support an efficient implementation
             for the given sorting/filtering criteria.
         """
-        steps = [
-            step
-            for run in self.registered_runs().values()
-            for step in run.steps.values()
-            if (match is None or match in step.unique_id) and (state is None or step.state == state)
-        ]
-
-        if sort_by == StepInfoSort.START_TIME:
-            now = utc_now_datetime()
-            steps = sorted(
-                steps,
-                key=lambda step: step.start_time or now,
-                reverse=sort_descending,
-            )
-        elif sort_by == StepInfoSort.UNIQUE_ID:
-            steps = sorted(steps, key=lambda step: step.unique_id, reverse=sort_descending)
-        elif sort_by is not None:
-            raise NotImplementedError
-
-        return steps[slice(start, stop)]
+        pass
 
     def num_steps(self, *, match: Optional[str] = None, state: Optional[StepState] = None) -> int:
         """
@@ -264,7 +245,7 @@ class Workspace(Registrable):
         :param match: Only count steps with a unique ID matching this string.
         :param state: Only count steps that are in the given state.
         """
-        return len(self.search_step_info(match=match, state=state))
+        pass
 
     @abstractmethod
     def step_starting(self, step: Step) -> None:
@@ -346,25 +327,7 @@ class Workspace(Registrable):
         :raises NotImplementedError: If a workspace doesn't support an efficient implementation
             for the given sorting/filtering criteria.
         """
-        runs = [
-            run for run in self.registered_runs().values() if match is None or match in run.name
-        ]
-
-        if sort_by == RunSort.START_DATE:
-            runs = sorted(runs, key=lambda run: run.start_date, reverse=sort_descending)
-        elif sort_by == RunSort.NAME:
-            runs = sorted(runs, key=lambda run: run.name, reverse=sort_descending)
-        elif sort_by is not None:
-            raise NotImplementedError
-
-        return [
-            RunInfo(
-                name=run.name,
-                start_date=run.start_date,
-                steps={k: s.unique_id for k, s in run.steps.items()},
-            )
-            for run in runs[slice(start, stop)]
-        ]
+        pass
 
     def num_registered_runs(self, *, match: Optional[str] = None) -> int:
         """
@@ -372,7 +335,7 @@ class Workspace(Registrable):
 
         :param match: Only count runs with a name matching this string.
         """
-        return len(self.search_registered_runs(match=match))
+        pass
 
     @abstractmethod
     def registered_runs(self) -> Dict[str, Run]:
@@ -400,12 +363,7 @@ class Workspace(Registrable):
 
         :raises KeyError: If there is no run or step with the given name.
         """
-        run = self.registered_run(run_name)
-        step_info = run.steps[step_name]
-        try:
-            return self.step_cache[step_info]
-        except KeyError:
-            raise KeyError(f"Step result for '{step_name}' not found in workspace")
+        pass
 
     def step_result(self, step_name: str) -> Any:
         """
@@ -413,11 +371,7 @@ class Workspace(Registrable):
 
         :raises KeyError: If there is no run with the given step.
         """
-        runs = sorted(self.registered_runs().values(), key=lambda run: run.start_date, reverse=True)
-        for run in runs:
-            if step_name in run.steps:
-                return self.step_cache[run.steps[step_name]]
-        raise KeyError(f"No step named '{step_name}' found in previous runs")
+        pass
 
     @abstractmethod
     def remove_step(self, step_unique_id: str):

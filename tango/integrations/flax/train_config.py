@@ -102,7 +102,7 @@ class TrainConfig:
         """
         The path to the latest state checkpoint file.
         """
-        return self.work_dir / "checkpoint_state_latest"
+        pass
 
     @property
     def best_state_path(self) -> Path:
@@ -110,7 +110,7 @@ class TrainConfig:
         The path to the best state checkpoint file according to the validation metric or training
         loss (if no validation split is given).
         """
-        return self.work_dir / "checkpoint_state_best"
+        pass
 
     def should_log_this_step(self, step: int) -> bool:
         assert self.train_steps is not None

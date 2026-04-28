@@ -65,14 +65,14 @@ class TrainCallback(Registrable):
         """
         The unique ID of the current :class:`~tango.Step`.
         """
-        return self.train_config.step_id
+        pass
 
     @property
     def step_name(self) -> Optional[str]:
         """
         The name of the current :class:`~tango.Step`.
         """
-        return self.train_config.step_name
+        pass
 
     @property
     def work_dir(self) -> Path:
@@ -87,7 +87,7 @@ class TrainCallback(Registrable):
         This is ``True`` if the current worker is the main distributed worker of the current node, or if
         we are not using distributed training.
         """
-        return self.train_config.is_local_main_process
+        pass
 
     @property
     def model(self) -> Model:

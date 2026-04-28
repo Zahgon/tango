@@ -173,17 +173,7 @@ def pop_choice(
 
 
 def _replace_none(params: Any) -> Any:
-    if isinstance(params, str) and params == "None":
-        return None
-    elif isinstance(params, (dict, Params)):
-        if isinstance(params, Params):
-            params = params.as_dict(quiet=True)
-        for key, value in params.items():
-            params[key] = _replace_none(value)
-        return params
-    elif isinstance(params, list):
-        return [_replace_none(value) for value in params]
-    return params
+    pass
 
 
 def remove_keys_from_params(params: "Params", keys: List[str] = ["pretrained_file", "initializer"]):
@@ -266,37 +256,19 @@ class Params(MutableMapping):
         """
         Performs a pop and coerces to an int.
         """
-        value = self.pop(key, default)
-        if value is None:
-            return None
-        else:
-            return int(value)
+        pass
 
     def pop_float(self, key: str, default: Any = DEFAULT) -> Optional[float]:
         """
         Performs a pop and coerces to a float.
         """
-        value = self.pop(key, default)
-        if value is None:
-            return None
-        else:
-            return float(value)
+        pass
 
     def pop_bool(self, key: str, default: Any = DEFAULT) -> Optional[bool]:
         """
         Performs a pop and coerces to a bool.
         """
-        value = self.pop(key, default)
-        if value is None:
-            return None
-        elif isinstance(value, bool):
-            return value
-        elif value == "true":
-            return True
-        elif value == "false":
-            return False
-        else:
-            raise ValueError("Cannot convert variable to bool: " + value)
+        pass
 
     def get(self, key: str, default: Any = DEFAULT):
         """
@@ -394,25 +366,14 @@ class Params(MutableMapping):
         Returns the parameters of a flat dictionary from keys to values.
         Nested structure is collapsed with periods.
         """
-        flat_params = {}
-
-        def recurse(parameters, path):
-            for key, value in parameters.items():
-                newpath = path + [key]
-                if isinstance(value, dict):
-                    recurse(value, newpath)
-                else:
-                    flat_params[".".join(newpath)] = value
-
-        recurse(self.params, [])
-        return flat_params
+        pass
 
     def duplicate(self) -> "Params":
         """
         Uses ``copy.deepcopy()`` to create a duplicate (but fully distinct)
         copy of these Params.
         """
-        return copy.deepcopy(self)
+        pass
 
     def assert_empty(self, name: str):
         """
@@ -559,9 +520,7 @@ class Params(MutableMapping):
         latter is reset on each new program invocation, as discussed here:
         https://stackoverflow.com/questions/27954892/deterministic-hashing-in-python-3.
         """
-        dumped = json.dumps(self.params, sort_keys=True)
-        hashed = zlib.adler32(dumped.encode())
-        return str(hashed)
+        pass
 
     def __str__(self) -> str:
         return f"{self.history}Params({self.params})"

@@ -58,11 +58,7 @@ class BeakerStepCache(RemoteStepCache):
         Returns a `BeakerDataset` object containing the details of the step.
         This only returns if the step has been finalized (committed).
         """
-        try:
-            dataset = self.beaker.dataset.get(self.Constants.step_artifact_name(step))
-            return dataset if dataset.committed is not None else None
-        except DatasetNotFound:
-            return None
+        pass
 
     def _upload_step_remote(self, step: Step, objects_dir: Path) -> BeakerDataset:
         """
@@ -85,10 +81,7 @@ class BeakerStepCache(RemoteStepCache):
         """
         Downloads the step's output from remote location.
         """
-        try:
-            self.beaker.dataset.fetch(step_result, target_dir, quiet=True)
-        except DatasetNotFound:
-            raise RemoteNotFoundError()
+        pass
 
     def __len__(self):
         """

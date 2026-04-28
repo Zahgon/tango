@@ -124,7 +124,7 @@ class LocalWorkspace(Workspace):
 
     @property
     def step_cache(self) -> StepCache:
-        return self.cache
+        pass
 
     def work_dir(self, step: Step) -> Path:
         result = self.step_dir(step) / "work"
@@ -327,14 +327,7 @@ class LocalWorkspace(Workspace):
         Get Step unique id from the user and remove the step information from cache
         :raises KeyError: If no step with the unique name found in the cache dir
         """
-        with SqliteDict(self.step_info_file) as d:
-            try:
-                step_info = self.step_info(step_unique_id)
-                del d[step_unique_id]
-                d.commit()
-                del self.cache[step_info]
-            except KeyError:
-                raise KeyError(f"No step named '{step_unique_id}' found")
+        pass
 
     def register_run(self, targets: Iterable[Step], name: Optional[str] = None) -> Run:
         # sanity check targets
@@ -370,11 +363,7 @@ class LocalWorkspace(Workspace):
         return self.registered_run(name)
 
     def registered_runs(self) -> Dict[str, Run]:
-        return {
-            str(run_dir.name): self.registered_run(run_dir.name)
-            for run_dir in self.runs_dir.iterdir()
-            if run_dir.is_dir()
-        }
+        pass
 
     def search_step_info(
         self,
@@ -386,27 +375,7 @@ class LocalWorkspace(Workspace):
         start: int = 0,
         stop: Optional[int] = None,
     ) -> List[StepInfo]:
-        with SqliteDict(self.step_info_file, flag="r") as d:
-            steps = [
-                step
-                for step in d.values()
-                if (match is None or match in step.unique_id)
-                and (state is None or step.state == state)
-            ]
-
-        if sort_by == StepInfoSort.START_TIME:
-            now = utc_now_datetime()
-            steps = sorted(
-                steps,
-                key=lambda step: step.start_time or now,
-                reverse=sort_descending,
-            )
-        elif sort_by == StepInfoSort.UNIQUE_ID:
-            steps = sorted(steps, key=lambda step: step.unique_id, reverse=sort_descending)
-        elif sort_by is not None:
-            raise NotImplementedError
-
-        return steps[slice(start, stop)]
+        pass
 
     def registered_run(self, name: str) -> Run:
         run_dir = self.runs_dir / name

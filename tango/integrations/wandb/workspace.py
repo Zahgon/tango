@@ -85,10 +85,7 @@ class WandbWorkspace(Workspace):
 
     @property
     def wandb_client(self) -> wandb.Api:
-        overrides = {"project": self.project}
-        if self._entity is not None:
-            overrides["entity"] = self._entity
-        return wandb.Api(overrides=overrides)
+        pass
 
     @property
     def entity(self) -> str:
@@ -108,16 +105,14 @@ class WandbWorkspace(Workspace):
 
     @property
     def step_cache(self) -> StepCache:
-        return self.cache
+        pass
 
     @property
     def wandb_project_url(self) -> str:
         """
         The URL of the W&B project this workspace uses.
         """
-        app_url = self.wandb_client.client.app_url
-        app_url = app_url.rstrip("/")
-        return f"{app_url}/{self.entity}/{self.project}"
+        pass
 
     def _get_unique_id(self, step_or_unique_id: Union[Step, str]) -> str:
         if isinstance(step_or_unique_id, Step):
@@ -362,16 +357,7 @@ class WandbWorkspace(Workspace):
         return wandb.util.generate_id()
 
     def registered_runs(self) -> Dict[str, Run]:
-        runs: Dict[str, Run] = {}
-        matching_runs = list(
-            self.wandb_client.runs(
-                f"{self.entity}/{self.project}",
-                filters={"config.job_type": RunKind.TANGO_RUN.value},  # type: ignore
-            )
-        )
-        for wandb_run in matching_runs:
-            runs[wandb_run.name] = self._get_run_from_wandb_run(wandb_run)
-        return runs
+        pass
 
     def registered_run(self, name: str) -> Run:
         matching_runs = list(

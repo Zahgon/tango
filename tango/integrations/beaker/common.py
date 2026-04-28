@@ -80,11 +80,7 @@ class BeakerStepLock:
 
     @property
     def metadata(self) -> Dict[str, Any]:
-        return {
-            "beaker_experiment": None
-            if not self._current_beaker_experiment
-            else self._current_beaker_experiment.id
-        }
+        pass
 
     def _last_metadata(self) -> Optional[Dict[str, Any]]:
         try:

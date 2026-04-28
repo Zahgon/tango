@@ -75,7 +75,7 @@ class TqdmToLogsWriter:
                     self.last_message_written_time = now
 
     def flush(self):
-        sys.stderr.flush()
+        pass
 
 
 class Tqdm:
@@ -108,8 +108,8 @@ class Tqdm:
 
     @staticmethod
     def set_lock(lock):
-        _tqdm.set_lock(lock)
+        pass
 
     @staticmethod
     def get_lock():
-        return _tqdm.get_lock()
+        pass

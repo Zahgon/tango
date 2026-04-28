@@ -207,9 +207,4 @@ class WandbTrainCallback(TrainCallback):
             )
 
     def _get_default_notes(self) -> str:
-        notes = (
-            f'Metrics for Tango step "{self.step_name}" from worker {self.train_config.worker_id}.'
-        )
-        if isinstance(self.workspace, WandbWorkspace):
-            notes += f"\nMain run for step: {self.workspace.wandb_project_url}/runs/{self.step_id}/overview"
-        return notes
+        pass

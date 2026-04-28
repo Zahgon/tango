@@ -61,15 +61,15 @@ class BeakerWorkspace(RemoteWorkspace):
 
     @property
     def cache(self):
-        return self._cache
+        pass
 
     @property
     def locks(self):
-        return self._locks
+        pass
 
     @property
     def steps_dir_name(self):
-        return "beaker_workspace"
+        pass
 
     @property
     def url(self) -> str:
@@ -97,14 +97,7 @@ class BeakerWorkspace(RemoteWorkspace):
         When the workspace is being used within a Beaker experiment that was submitted
         by the Beaker executor, this will return the `Experiment` object.
         """
-        experiment_name = os.environ.get("BEAKER_EXPERIMENT_NAME")
-        if experiment_name is not None:
-            try:
-                return self.beaker.experiment.get(experiment_name)
-            except ExperimentNotFound:
-                return None
-        else:
-            return None
+        pass
 
     def _remote_lock(self, step: Step) -> BeakerStepLock:
         return BeakerStepLock(
@@ -211,25 +204,7 @@ class BeakerWorkspace(RemoteWorkspace):
         return Run(name=cast(str, name), steps=steps, start_date=run_dataset.created)
 
     def registered_runs(self) -> Dict[str, Run]:
-        import concurrent.futures
-
-        runs: Dict[str, Run] = {}
-
-        with concurrent.futures.ThreadPoolExecutor(
-            max_workers=self.NUM_CONCURRENT_WORKERS,
-            thread_name_prefix="BeakerWorkspace.registered_runs()-",
-        ) as executor:
-            run_futures = []
-            for dataset in self.beaker.workspace.iter_datasets(
-                match=self.Constants.RUN_ARTIFACT_PREFIX, uncommitted=True, results=False
-            ):
-                run_futures.append(executor.submit(self._get_run_from_dataset, dataset))
-            for future in concurrent.futures.as_completed(run_futures):
-                run = future.result()
-                if run is not None:
-                    runs[run.name] = run
-
-        return runs
+        pass
 
     def search_registered_runs(
         self,
@@ -240,50 +215,10 @@ class BeakerWorkspace(RemoteWorkspace):
         start: Optional[int] = None,
         stop: Optional[int] = None,
     ) -> List[RunInfo]:
-        if match is None:
-            match = Constants.RUN_ARTIFACT_PREFIX
-        else:
-            match = Constants.RUN_ARTIFACT_PREFIX + match
-
-        if sort_by is None or sort_by == RunSort.START_DATE:
-            sort = DatasetSort.created
-        elif sort_by == RunSort.NAME:
-            sort = DatasetSort.dataset_name
-        else:
-            raise NotImplementedError
-
-        runs = []
-        for dataset in self.beaker.workspace.iter_datasets(
-            match=match,
-            results=False,
-            cursor=start or 0,
-            limit=None if stop is None else stop - (start or 0),
-            sort_by=sort,
-            descending=sort_descending,
-        ):
-            if dataset.name is not None and dataset.name.startswith(
-                self.Constants.RUN_ARTIFACT_PREFIX
-            ):
-                run_name = dataset.name[len(self.Constants.RUN_ARTIFACT_PREFIX) :]
-                runs.append(RunInfo(name=run_name, start_date=dataset.created))
-
-        return runs
+        pass
 
     def num_registered_runs(self, *, match: Optional[str] = None) -> int:
-        if match is None:
-            match = Constants.RUN_ARTIFACT_PREFIX
-        else:
-            match = Constants.RUN_ARTIFACT_PREFIX + match
-
-        count = 0
-        for dataset in self.beaker.workspace.iter_datasets(
-            match=match,
-            results=False,
-        ):
-            if dataset.name is not None and dataset.name.startswith(Constants.RUN_ARTIFACT_PREFIX):
-                count += 1
-
-        return count
+        pass
 
     def search_step_info(
         self,
@@ -295,60 +230,10 @@ class BeakerWorkspace(RemoteWorkspace):
         start: int = 0,
         stop: Optional[int] = None,
     ) -> List[StepInfo]:
-        if state is not None:
-            raise NotImplementedError(
-                f"{self.__class__.__name__} cannot filter steps efficiently by state"
-            )
-
-        if match is None:
-            match = Constants.STEP_ARTIFACT_PREFIX
-        else:
-            match = Constants.STEP_ARTIFACT_PREFIX + match
-
-        sort: Optional[DatasetSort] = None
-        if sort_by is None or sort_by == StepInfoSort.START_TIME:
-            sort = DatasetSort.created
-        elif sort_by == StepInfoSort.UNIQUE_ID:
-            sort = DatasetSort.dataset_name
-        elif sort_by is not None:
-            raise NotImplementedError
-
-        steps = []
-        for dataset in self.beaker.workspace.iter_datasets(
-            match=match,
-            results=False,
-            cursor=start or 0,
-            limit=None if stop is None else stop - (start or 0),
-            sort_by=sort or DatasetSort.created,
-            descending=sort_descending,
-        ):
-            try:
-                steps.append(self._get_step_info_from_dataset(dataset))
-            except (DatasetNotFound, FileNotFoundError):
-                continue
-
-        return steps
+        pass
 
     def num_steps(self, *, match: Optional[str] = None, state: Optional[StepState] = None) -> int:
-        if state is not None:
-            raise NotImplementedError(
-                f"{self.__class__.__name__} cannot filter steps efficiently by state"
-            )
-
-        if match is None:
-            match = Constants.STEP_ARTIFACT_PREFIX
-        else:
-            match = Constants.STEP_ARTIFACT_PREFIX + match
-
-        count = 0
-        for dataset in self.beaker.workspace.iter_datasets(
-            match=match,
-            results=False,
-        ):
-            if dataset.name is not None and dataset.name.startswith(Constants.STEP_ARTIFACT_PREFIX):
-                count += 1
-
-        return count
+        pass
 
     def registered_run(self, name: str) -> Run:
         err_msg = f"Run '{name}' not found in workspace"
@@ -423,7 +308,4 @@ class BeakerWorkspace(RemoteWorkspace):
 
     def _remove_step_info(self, step_info: StepInfo) -> None:
         # remove dir from beaker workspace
-        dataset_name = self.Constants.step_artifact_name(step_info)
-        step_dataset = self.beaker.dataset.get(dataset_name)
-        if step_dataset is not None:
-            self.beaker.dataset.delete(step_dataset)
+        pass

@@ -24,16 +24,7 @@ def get_pip_packages() -> Optional[List[Tuple[str, str]]]:
     """
     Get the current working set of pip packages. Equivalent to running ``pip freeze``.
     """
-    # Adapted from the Weights & Biases client library:
-    # github.com/wandb/client/blob/a04722575eee72eece7eef0419d0cea20940f9fe/wandb/sdk/internal/meta.py#L56-L72
-    try:
-        import pkg_resources
-
-        return sorted([(d.key, d.version) for d in iter(pkg_resources.working_set)])
-    except Exception as exc:
-        logger.error("Error saving pip packages")
-        log_exception(exc)
-    return None
+    pass
 
 
 class StepState(StrEnum):
@@ -70,14 +61,7 @@ class GitMetadata(FromParams):
 
     @classmethod
     def check_for_repo(cls) -> Optional["GitMetadata"]:
-        from git import InvalidGitRepositoryError, Repo
-
-        try:
-            repo = Repo(".")
-        except InvalidGitRepositoryError:
-            return None
-
-        return cls(commit=str(repo.commit()), remote=repo.remote().url)
+        pass
 
 
 @dataclass
@@ -249,7 +233,7 @@ class StepInfo(FromParams):
         The time the step started running with respect to the local timezone, if the timezone
         can be determined.
         """
-        return None if self.start_time is None else self.start_time.astimezone(local_timezone())
+        pass
 
     @property
     def end_time_local(self) -> Optional[datetime]:
@@ -257,35 +241,21 @@ class StepInfo(FromParams):
         The time the step stopped running with respect to the local timezone, if the timezone
         can be determined.
         """
-        return None if self.end_time is None else self.end_time.astimezone(local_timezone())
+        pass
 
     @property
     def duration(self) -> Optional[timedelta]:
         """
         The time it took to run this step.
         """
-        if self.start_time is not None and self.end_time is not None:
-            return self.end_time - self.start_time
-        else:
-            return None
+        pass
 
     @property
     def state(self) -> StepState:
         """
         Returns the state of the step
         """
-        if self.cacheable:
-            if self.start_time is None and self.end_time is None and self.error is None:
-                return StepState.INCOMPLETE
-            if self.start_time is not None and self.end_time is None and self.error is None:
-                return StepState.RUNNING
-            if self.start_time is not None and self.end_time is not None and self.error is None:
-                return StepState.COMPLETED
-            if self.start_time is not None and self.end_time is not None and self.error is not None:
-                return StepState.FAILED
-        else:
-            return StepState.UNCACHEABLE
-        raise RuntimeError(f"{self.__class__.__name__} is in an invalid state.")
+        pass
 
     def to_json_dict(self) -> Dict[str, Any]:
         """

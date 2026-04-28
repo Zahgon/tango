@@ -67,14 +67,14 @@ class TrainCallback(Registrable):
         """
         The unique ID of the current :class:`~tango.Step`.
         """
-        return self.train_config.step_id
+        pass
 
     @property
     def step_name(self) -> Optional[str]:
         """
         The name of the current:class:`~tango.Step`.
         """
-        return self.train_config.step_name
+        pass
 
     @property
     def work_dir(self) -> Path:

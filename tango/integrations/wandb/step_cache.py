@@ -46,23 +46,21 @@ class WandbStepCache(RemoteStepCache):
 
     @property
     def wandb_client(self) -> wandb.Api:
-        return wandb.Api(overrides={"entity": self.entity, "project": self.project})
+        pass
 
     @property
     def client(self):
         """
         To maintain compatibility
         """
-        return self.wandb_client
+        pass
 
     @property
     def wandb_project_url(self) -> str:
         """
         The URL of the W&B project this workspace uses.
         """
-        app_url = self.wandb_client.client.app_url
-        app_url = app_url.rstrip("/")
-        return f"{app_url}/{self.entity}/{self.project}"
+        pass
 
     def _step_artifact_name(self, step: Union[Step, StepInfo]) -> str:
         if isinstance(step, Step):
@@ -73,33 +71,13 @@ class WandbStepCache(RemoteStepCache):
     def _step_result_remote(  # type: ignore
         self, step: Union[Step, StepInfo]
     ) -> Optional[wandb.Artifact]:
-        artifact_kind = (step.metadata or {}).get("artifact_kind", ArtifactKind.STEP_RESULT.value)
-        try:
-            return self.wandb_client.artifact(
-                f"{self.entity}/{self.project}/{self._step_artifact_name(step)}:{step.unique_id}",
-                type=artifact_kind,
-            )
-        except WandbError as exc:
-            if is_missing_artifact_error(exc):
-                return None
-            else:
-                raise
+        pass
 
     def create_step_result_artifact(self, step: Step, objects_dir: Optional[PathOrStr] = None):
         self._upload_step_remote(step, objects_dir)
 
     def get_step_result_artifact(self, step: Union[Step, StepInfo]) -> Optional[wandb.Artifact]:
-        artifact_kind = (step.metadata or {}).get("artifact_kind", ArtifactKind.STEP_RESULT.value)
-        try:
-            return self.wandb_client.artifact(
-                f"{self.entity}/{self.project}/{self._step_artifact_name(step)}:{step.unique_id}",
-                type=artifact_kind,
-            )
-        except WandbError as exc:
-            if is_missing_artifact_error(exc):
-                return None
-            else:
-                raise
+        pass
 
     def _upload_step_remote(self, step: Step, objects_dir: Optional[PathOrStr] = None) -> Any:
         """
@@ -141,10 +119,7 @@ class WandbStepCache(RemoteStepCache):
         )
 
     def _download_step_remote(self, step_result, target_dir: PathOrStr):
-        try:
-            step_result.download(root=target_dir)
-        except (WandbError, ValueError):
-            raise RemoteNotFoundError()
+        pass
 
     def __len__(self) -> int:
         completed_cacheable_step_runs = self.wandb_client.runs(

@@ -90,15 +90,15 @@ class GSWorkspace(RemoteWorkspace):
 
     @property
     def cache(self):
-        return self._cache
+        pass
 
     @property
     def locks(self):
-        return self._locks
+        pass
 
     @property
     def steps_dir_name(self):
-        return "gs_workspace"
+        pass
 
     @classmethod
     def from_parsed_url(cls, parsed_url: ParseResult) -> Workspace:
@@ -125,11 +125,11 @@ class GSWorkspace(RemoteWorkspace):
 
     @property
     def _run_key(self):
-        return self.client._gs_path("run")
+        pass
 
     @property
     def _stepinfo_key(self):
-        return self.client._gs_path("stepinfo")
+        pass
 
     def _save_run(
         self, steps: Dict[str, StepInfo], run_data: Dict[str, str], name: Optional[str] = None
@@ -180,23 +180,7 @@ class GSWorkspace(RemoteWorkspace):
         return Run(name=run_entity.key.name, start_date=run_entity["start_date"], steps=steps)
 
     def registered_runs(self) -> Dict[str, Run]:
-        import concurrent.futures
-
-        runs: Dict[str, Run] = {}
-
-        with concurrent.futures.ThreadPoolExecutor(
-            max_workers=self.NUM_CONCURRENT_WORKERS,
-            thread_name_prefix="GSWorkspace.registered_runs()-",
-        ) as executor:
-            run_futures = []
-            for run_entity in self._ds.query(kind=self._run_key).fetch():
-                run_futures.append(executor.submit(self._get_run_from_entity, run_entity))
-            for future in concurrent.futures.as_completed(run_futures):
-                run = future.result()
-                if run is not None:
-                    runs[run.name] = run
-
-        return runs
+        pass
 
     def search_registered_runs(
         self,
@@ -207,19 +191,10 @@ class GSWorkspace(RemoteWorkspace):
         start: int = 0,
         stop: Optional[int] = None,
     ) -> List[RunInfo]:
-        run_entities = self._fetch_run_entities(
-            sort_by=sort_by, sort_descending=sort_descending, match=match, start=start, stop=stop
-        )
-        return [
-            RunInfo(name=e.key.name, start_date=e["start_date"], steps=json.loads(e["steps"]))
-            for e in run_entities
-        ]
+        pass
 
     def num_registered_runs(self, *, match: Optional[str] = None) -> int:
-        count = 0
-        for _ in self._fetch_run_entities(match=match):
-            count += 1
-        return count
+        pass
 
     def _fetch_run_entities(
         self,
@@ -230,48 +205,7 @@ class GSWorkspace(RemoteWorkspace):
         start: int = 0,
         stop: Optional[int] = None,
     ) -> Generator[datastore.Entity, None, None]:
-        from itertools import islice
-
-        # Note: we can't query or order by multiple fields without a suitable
-        # composite index. So in that case we have to apply remaining filters
-        # or slice and order locally. We'll default to using 'match' in the query.
-        # But if 'match' is null we can sort with the query.
-        sort_locally = bool(match)
-
-        sort_field: Optional[str] = None
-        if sort_by == RunSort.START_DATE:
-            sort_field = "start_date"
-        elif sort_by == RunSort.NAME:
-            sort_field = "name"
-        elif sort_by is not None:
-            raise NotImplementedError(sort_by)
-
-        order: List[str] = []
-        if sort_field is not None and not sort_locally:
-            order = [sort_field if not sort_descending else f"-{sort_field}"]
-
-        query = self._ds.query(kind=self._run_key, order=order)
-        if match:
-            # HACK: Datastore has no direct string matching functionality,
-            # but this comparison is equivalent to checking if 'name' starts with 'match'.
-            query.add_filter("name", ">=", match)
-            query.add_filter("name", "<=", match[:-1] + chr(ord(match[-1]) + 1))
-
-        entity_iter: Iterable[datastore.Entity] = query.fetch(
-            offset=0 if sort_locally else start,
-            limit=None if (stop is None or sort_locally) else stop - start,
-        )
-
-        if sort_field is not None and sort_locally:
-            entity_iter = sorted(
-                entity_iter, key=lambda entity: entity[sort_field], reverse=sort_descending
-            )
-
-        if sort_locally:
-            entity_iter = islice(entity_iter, start, stop)
-
-        for entity in entity_iter:
-            yield entity
+        pass
 
     def search_step_info(
         self,
@@ -283,23 +217,10 @@ class GSWorkspace(RemoteWorkspace):
         start: int = 0,
         stop: Optional[int] = None,
     ) -> List[StepInfo]:
-        step_info_entities = self._fetch_step_info_entities(
-            sort_by=sort_by,
-            sort_descending=sort_descending,
-            match=match,
-            state=state,
-            start=start,
-            stop=stop,
-        )
-        return [
-            StepInfo.from_json_dict(json.loads(e["step_info_dict"])) for e in step_info_entities
-        ]
+        pass
 
     def num_steps(self, *, match: Optional[str] = None, state: Optional[StepState] = None) -> int:
-        count = 0
-        for _ in self._fetch_step_info_entities(match=match, state=state):
-            count += 1
-        return count
+        pass
 
     def _fetch_step_info_entities(
         self,
@@ -311,57 +232,7 @@ class GSWorkspace(RemoteWorkspace):
         start: int = 0,
         stop: Optional[int] = None,
     ) -> Generator[datastore.Entity, None, None]:
-        from itertools import islice
-
-        # Note: we can't query or order by multiple fields without a suitable
-        # composite index. So in that case we have to apply remaining filters
-        # or slice and order locally. We'll default to using 'match' in the query.
-        # But if 'match' is null, we'll use 'state' to filter in the query.
-        # If 'state' is also null, we can sort with the query.
-        sort_locally = sort_by is not None and (match is not None or state is not None)
-        filter_locally = state is not None and match is not None
-        slice_locally = sort_locally or filter_locally
-
-        sort_field: Optional[str] = None
-        if sort_by == StepInfoSort.START_TIME:
-            sort_field = "start_time"
-        elif sort_by == StepInfoSort.UNIQUE_ID:
-            sort_field = "step_id"
-        elif sort_by is not None:
-            raise NotImplementedError(sort_by)
-
-        order: List[str] = []
-        if sort_field is not None and not sort_locally:
-            order = [sort_field if not sort_descending else f"-{sort_field}"]
-
-        query = self._ds.query(kind=self._stepinfo_key, order=order)
-
-        if match is not None:
-            # HACK: Datastore has no direct string matching functionality,
-            # but this comparison is equivalent to checking if 'step_id' starts with 'match'.
-            query.add_filter("step_id", ">=", match)
-            query.add_filter("step_id", "<=", match[:-1] + chr(ord(match[-1]) + 1))
-        elif state is not None and not filter_locally:
-            query.add_filter("state", "=", str(state.value))
-
-        entity_iter: Iterable[datastore.Entity] = query.fetch(
-            offset=0 if slice_locally else start,
-            limit=None if (stop is None or slice_locally) else stop - start,
-        )
-
-        if state is not None and filter_locally:
-            entity_iter = filter(lambda entity: entity["state"] == state, entity_iter)
-
-        if sort_field is not None and sort_locally:
-            entity_iter = sorted(
-                entity_iter, key=lambda entity: entity[sort_field], reverse=sort_descending
-            )
-
-        if slice_locally:
-            entity_iter = islice(entity_iter, start, stop)
-
-        for entity in entity_iter:
-            yield entity
+        pass
 
     def registered_run(self, name: str) -> Run:
         err_msg = f"Run '{name}' not found in workspace"
@@ -470,12 +341,7 @@ class GSWorkspace(RemoteWorkspace):
 
     def _remove_step_info(self, step_info: StepInfo) -> None:
         # remove dir from bucket
-        step_artifact = self.client.get(self.Constants.step_artifact_name(step_info))
-        if step_artifact is not None:
-            self.client.delete(step_artifact)
-
-        # remove datastore entities
-        self._ds.delete(key=self._ds.key("stepinfo", step_info.unique_id))
+        pass
 
     def _save_run_log(self, name: str, log_file: Path):
         """

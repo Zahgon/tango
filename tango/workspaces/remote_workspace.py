@@ -49,7 +49,7 @@ class RemoteWorkspace(Workspace):
 
     @property
     def steps_dir(self) -> Path:
-        return tango_cache_dir() / self.steps_dir_name
+        pass
 
     @property
     @abstractmethod
@@ -63,7 +63,7 @@ class RemoteWorkspace(Workspace):
 
     @property
     def step_cache(self) -> RemoteStepCache:
-        return self.cache
+        pass
 
     def step_dir(self, step_or_unique_id: Union[Step, str]) -> Path:
         unique_id = (
@@ -179,16 +179,7 @@ class RemoteWorkspace(Workspace):
         Get Step unique id from the user and remove the step information from cache
         :raises KeyError: If no step with the unique name found in the cache dir
         """
-        try:
-            step_info = self.step_info(step_unique_id)
-            # remove remote objects
-            self._remove_step_info(step_info)
-
-            # remove cache info
-            del self.cache[step_info]
-        except KeyError:
-            raise KeyError(f"No step named '{step_unique_id}' found.")
-        return None
+        pass
 
     def _get_run_step_info(self, targets: Iterable[Step]) -> Tuple[Dict, Dict]:
         import concurrent.futures

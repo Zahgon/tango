@@ -133,31 +133,7 @@ class Registrable(FromParams):
 
         def add_subclass_to_registry(subclass: Type[_T]) -> Type[_T]:
             # Add to registry, raise an error if key has already been used.
-            if name in registry:
-                already_in_use_for = registry[name][0]
-                if already_in_use_for.__module__ == "__main__":
-                    # Sometimes the same class shows up under module.submodule.Class and __main__.Class, and we
-                    # don't want to make a fuss in that case. We prefer the class without __main__, so we go
-                    # ahead and overwrite the entry.
-                    pass
-                elif subclass.__module__ == "__main__":
-                    # We don't want to overwrite the entry because the new one comes from the __main__ module.
-                    return already_in_use_for
-                elif exist_ok:
-                    message = (
-                        f"Registering {_fullname(subclass)} as a {_fullname(cls)} under the name {name} "
-                        f"overwrites existing entry {_fullname(already_in_use_for)}, which is fine because "
-                        "you said exist_ok=True."
-                    )
-                    logger.info(message)
-                else:
-                    message = (
-                        f"Attempting to register {_fullname(subclass)} as a {_fullname(cls)} under the name "
-                        f"'{name}' failed. {_fullname(already_in_use_for)} is already registered under that name."
-                    )
-                    raise ConfigurationError(message)
-            registry[name] = (subclass, constructor)
-            return subclass
+            pass
 
         return add_subclass_to_registry
 
@@ -363,10 +339,7 @@ def make_registrable(name: Optional[str] = None, *, exist_ok: bool = False):
 
     def function_wrapper(func):
         @RegistrableFunction.register(name or func.__name__, exist_ok=exist_ok)
-        class WrapperFunc(RegistrableFunction):
-            WRAPPED_FUNC = func
-
-        return WrapperFunc()
+        pass
 
     return function_wrapper
 

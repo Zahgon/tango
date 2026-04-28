@@ -34,13 +34,7 @@ class StepGraph(Mapping[str, Step]):
 
     @classmethod
     def _is_ordered(cls, step_dict: Dict[str, Step]):
-        present = set()
-        for _, step in step_dict.items():
-            for dep in step.dependencies:
-                if dep.name not in present:
-                    return False
-            present.add(step.name)
-        return True
+        pass
 
     @classmethod
     def _check_unsatisfiable_dependencies(cls, dependencies: Dict[str, Set[str]]) -> None:
@@ -88,17 +82,7 @@ class StepGraph(Mapping[str, Step]):
         return ordered_steps
 
     def _sanity_check(self) -> None:
-        for step in self.parsed_steps.values():
-            if step.cache_results:
-                nondeterministic_dependencies = [
-                    s for s in step.recursive_dependencies if not s.DETERMINISTIC
-                ]
-                if len(nondeterministic_dependencies) > 0:
-                    nd_step = nondeterministic_dependencies[0]
-                    logger.warning(
-                        f"Task {step.name} is set to cache results, but depends on non-deterministic "
-                        f"step {nd_step.name}. This will produce confusing results."
-                    )
+        pass
 
     @classmethod
     def from_params(cls: Type["StepGraph"], params: Dict[str, Params]) -> "StepGraph":  # type: ignore[override]
@@ -217,15 +201,7 @@ class StepGraph(Mapping[str, Step]):
         This does not take into account which steps may be cached. It simply returns an executable
         order of steps.
         """
-        dependencies = {
-            step_name: set([dep.name for dep in step.dependencies])
-            for step_name, step in step_dict.items()
-        }
-        result: List[Step] = []
-        for step_name in cls._get_ordered_steps(dependencies):
-            step_dict[step_name].name = step_name
-            result.append(step_dict[step_name])
-        return result
+        pass
 
     def uncacheable_leaf_steps(self) -> Set[Step]:
         interior_steps: Set[Step] = set()

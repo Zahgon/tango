@@ -31,7 +31,7 @@ class RemoteConstants:
 
     @classmethod
     def step_lock_artifact_name(cls, step: Union[str, StepInfo, Step]) -> str:
-        return f"{cls.step_artifact_name(step)}{cls.LOCK_ARTIFACT_SUFFIX}"
+        pass
 
     @classmethod
     def run_artifact_name(cls, name: str) -> str:

@@ -76,7 +76,7 @@ class TorchTrainStep(Step):
 
     @property
     def resources(self) -> StepResources:
-        return self.step_resources or StepResources(gpu_count=self.kwargs["device_count"])
+        pass
 
     def run(  # type: ignore[override]
         self,

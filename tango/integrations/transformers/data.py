@@ -12,10 +12,7 @@ from .tokenizer import Tokenizer
 # we need to use a factory function that takes our registrable version of a tokenizer as
 # an argument.
 def data_collator_with_tokenizer_factory(cls) -> Callable[..., DataCollator]:
-    def factory(tokenizer: Tokenizer, **kwargs) -> DataCollator:
-        return cls(tokenizer=tokenizer, **kwargs)
-
-    return factory
+    pass
 
 
 for name, cls in transformers_data_collator.__dict__.items():

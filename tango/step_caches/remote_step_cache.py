@@ -61,9 +61,7 @@ class RemoteStepCache(LocalStepCache):
         raise NotImplementedError()
 
     def _acquire_step_lock_file(self, step: Union[Step, StepInfo], read_only_ok: bool = False):
-        return FileLock(
-            self.step_dir(step).with_suffix(".lock"), read_only_ok=read_only_ok
-        ).acquire_with_updates(desc=f"acquiring step cache lock for '{step.unique_id}'")
+        pass
 
     def __contains__(self, step: Any) -> bool:
         if isinstance(step, (Step, StepInfo)):
@@ -101,10 +99,7 @@ class RemoteStepCache(LocalStepCache):
             return result
 
         def load_and_return():
-            metadata = CacheMetadata.from_params(Params.from_file(self._metadata_path(step)))
-            result = metadata.format.read(self.step_dir(step) / self.Constants.STEP_RESULT_DIR)
-            self._add_to_cache(key, result)
-            return result
+            pass
 
         # Next check our local on-disk cache.
         with self._acquire_step_lock_file(step, read_only_ok=True):

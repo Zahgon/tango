@@ -44,10 +44,10 @@ try:
 except ImportError:
 
     def get_origin(tp):  # type: ignore
-        return getattr(tp, "__origin__", None)
+        pass
 
     def get_args(tp):  # type: ignore
-        return getattr(tp, "__args__", ())
+        pass
 
 
 if TYPE_CHECKING:
@@ -290,7 +290,7 @@ class Step(Registrable, Generic[T]):
 
     @property
     def class_name(self) -> str:
-        return self.__class__.__name__
+        pass
 
     @classmethod
     def massage_kwargs(cls, kwargs: Dict[str, Any]) -> Dict[str, Any]:
@@ -315,14 +315,14 @@ class Step(Registrable, Generic[T]):
         :param kwargs: The original kwargs that were passed to the step during construction.
         :return: New kwargs that will be passed to the step's :meth:`run()` method.
         """
-        return kwargs
+        pass
 
     @property
     def logger(self) -> logging.Logger:
         """
         A :class:`logging.Logger` that can be used within the :meth:`run()` method.
         """
-        return logging.getLogger(self.__class__.__name__)
+        pass
 
     @classmethod
     def from_params(  # type: ignore[override]
@@ -519,12 +519,7 @@ class Step(Registrable, Generic[T]):
 
         This is a convenience property for you to call inside your :meth:`run()` method.
         """
-        if self._workspace is None:
-            raise RuntimeError(
-                "You can only call this method while the step is running with a workspace. "
-                "Did you call '.run()' directly? You should only run a step with '.result()'."
-            )
-        return self._workspace
+        pass
 
     @property
     def config(self) -> Dict[str, Any]:
@@ -532,13 +527,10 @@ class Step(Registrable, Generic[T]):
         The configuration parameters that were used to construct the step. This can be empty
         if the step was not constructed from a configuration file.
         """
-        if self._config is None:
-            raise ValueError(f"No config has been assigned to this step! ('{self.name}')")
-        else:
-            return self._config
+        pass
 
     def det_hash_object(self) -> Any:
-        return self.unique_id
+        pass
 
     @property
     def resources(self) -> StepResources:
@@ -549,7 +541,7 @@ class Step(Registrable, Generic[T]):
         You can set this with the ``step_resources`` argument to :class:`Step`
         or you can override this method to automatically define the required resources.
         """
-        return self.step_resources or StepResources()
+        pass
 
     @property
     def unique_id(self) -> str:
@@ -558,40 +550,7 @@ class Step(Registrable, Generic[T]):
         Unique IDs are of the shape ``$class_name-$version-$hash``, where the hash is the hash of the
         inputs for deterministic steps, and a random string of characters for non-deterministic ones.
         """
-        if self.unique_id_cache is None:
-            self.unique_id_cache = self.class_name
-            if self.VERSION is not None:
-                self.unique_id_cache += "-"
-                self.unique_id_cache += self.VERSION
-
-            self.unique_id_cache += "-"
-            if self.DETERMINISTIC:
-                hash_kwargs = {
-                    key: value
-                    for key, value in self.kwargs.items()
-                    if (key not in self.SKIP_ID_ARGUMENTS)
-                    and (
-                        (
-                            key not in self.SKIP_DEFAULT_ARGUMENTS
-                            or self.SKIP_DEFAULT_ARGUMENTS[key] != value
-                        )
-                    )
-                }
-                self.unique_id_cache += det_hash(
-                    (
-                        (self.format.__class__.__module__, self.format.__class__.__qualname__),
-                        self.format.VERSION,
-                        hash_kwargs,
-                    )
-                )[:32]
-            else:
-                self.unique_id_cache += det_hash(
-                    _random_for_step_names.getrandbits((58**32).bit_length())
-                )[:32]
-            if self._UNIQUE_ID_SUFFIX is not None:
-                self.unique_id_cache += f"-{self._UNIQUE_ID_SUFFIX}"
-
-        return self.unique_id_cache
+        pass
 
     def __str__(self):
         return self.unique_id
@@ -692,49 +651,21 @@ class Step(Registrable, Generic[T]):
             self.result(workspace)
 
     def _ordered_dependencies(self) -> Iterable["Step"]:
-        def dependencies_internal(o: Any) -> Iterable[Step]:
-            if isinstance(o, Step):
-                yield o
-            elif isinstance(o, Lazy):
-                yield from dependencies_internal(o._params.as_dict(quiet=True))
-            elif isinstance(o, WithUnresolvedSteps):
-                yield from dependencies_internal(o.args)
-                yield from dependencies_internal(o.kwargs)
-            elif isinstance(o, StepIndexer):
-                yield o.step
-            elif isinstance(o, str):
-                return  # Confusingly, str is an Iterable of itself, resulting in infinite recursion.
-            elif isinstance(o, (dict, Params)):
-                yield from dependencies_internal(o.values())
-            elif isinstance(o, Iterable):
-                yield from itertools.chain(*(dependencies_internal(i) for i in o))
-            else:
-                return
-
-        yield from self.extra_dependencies
-        yield from dependencies_internal(self.kwargs.values())
+        pass
 
     @property
     def dependencies(self) -> Set["Step"]:
         """
         Returns a set of steps that this step depends on. This does not return recursive dependencies.
         """
-        return set(self._ordered_dependencies())
+        pass
 
     @property
     def recursive_dependencies(self) -> Set["Step"]:
         """
         Returns a set of steps that this step depends on. This returns recursive dependencies.
         """
-        seen = set()
-        steps = list(self.dependencies)
-        while len(steps) > 0:
-            step = steps.pop()
-            if step in seen:
-                continue
-            seen.add(step)
-            steps.extend(step.dependencies)
-        return seen
+        pass
 
     def log_cache_hit(self, needed_by: Optional["Step"] = None) -> None:
         if needed_by is not None:
@@ -788,7 +719,7 @@ class FunctionalStep(Step):
 
     @property
     def class_name(self) -> str:
-        return self.WRAPPED_FUNC.__name__
+        pass
 
     def run(self, *args, **kwargs):
         if self.BIND:
@@ -841,18 +772,7 @@ def step(
 
     def step_wrapper(step_func):
         @Step.register(name or step_func.__name__, exist_ok=exist_ok)
-        class WrapperStep(FunctionalStep):
-            DETERMINISTIC = deterministic
-            CACHEABLE = cacheable
-            VERSION = version
-            FORMAT = format
-            SKIP_ID_ARGUMENTS = skip_id_arguments or set()
-            METADATA = metadata or {}
-
-            WRAPPED_FUNC = step_func
-            BIND = bind
-
-        return WrapperStep
+        pass
 
     return step_wrapper
 
@@ -868,7 +788,7 @@ class StepIndexer(CustomDetHash):
         return self.step.result(workspace=workspace, needed_by=needed_by)[self.key]
 
     def det_hash_object(self) -> Any:
-        return self.step.unique_id, self.key
+        pass
 
 
 class WithUnresolvedSteps(CustomDetHash):
@@ -995,4 +915,4 @@ class WithUnresolvedSteps(CustomDetHash):
         return self.function(*resolved_args, **resolved_kwargs)
 
     def det_hash_object(self) -> Any:
-        return self.function.__qualname__, self.args, self.kwargs
+        pass

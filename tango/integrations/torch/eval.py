@@ -54,7 +54,7 @@ class TorchEvalStep(Step):
 
     @property
     def resources(self) -> StepResources:
-        return self.step_resources or StepResources(gpu_count=1)
+        pass
 
     def run(  # type: ignore[override]
         self,

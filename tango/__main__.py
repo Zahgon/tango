@@ -320,27 +320,7 @@ def beaker_executor_run(
     """
     This command is only used internally by the BeakerExecutor.
     """
-    from tango.executor import Executor
-
-    if include_package:
-        for package_name in include_package:
-            import_extra_module(package_name)
-
-    # Load step graph and step.
-    step_graph = StepGraph.from_file(experiment)
-    step = step_graph[step_name]
-
-    # Initialize workspace and executor.
-    # NOTE: We use the default executor here because we're just running the step
-    # locally in the main process.
-    workspace = Workspace.from_url(workspace_url)
-    executor = Executor(workspace=workspace, include_package=include_package)
-
-    # Initialize logging.
-    initialize_logging(log_level=log_level, enable_cli_logs=True, file_friendly_logging=True)
-
-    # Run step.
-    executor.execute_step(step)
+    pass
 
 
 @main.command(**_CLICK_COMMAND_DEFAULTS)
@@ -429,15 +409,12 @@ def set_setting(obj: SettingsObject):
     """
     Set a value in the settings file.
     """
-    if obj.settings.path is None:
-        raise click.ClickException(
-            "Settings file not found! Did you forget to call 'tango settings init'?"
-        )
+    pass
 
 
 @set_setting.result_callback()
 def save_settings(settings: TangoGlobalSettings):
-    settings.save()
+    pass
 
 
 @set_setting.command(**_CLICK_COMMAND_DEFAULTS)
@@ -456,20 +433,7 @@ def workspace(obj: SettingsObject, workspace: str, validate: bool = True) -> Tan
     """
     Set the default workspace path or URL.
     """
-    from urllib.parse import urlparse
-
-    if not urlparse(workspace).scheme:
-        obj.settings.workspace = {"type": "local", "dir": str(Path(workspace).resolve())}
-    else:
-        obj.settings.workspace = {"type": "from_url", "url": workspace}
-
-    if validate:
-        for package_name in obj.settings.include_package or []:
-            import_extra_module(package_name)
-
-        Workspace.from_params(obj.settings.workspace.copy())
-
-    return obj.settings
+    pass
 
 
 @set_setting.command(**_CLICK_COMMAND_DEFAULTS)
@@ -500,22 +464,7 @@ def include_package(
     """
     Set or add modules to automatically import on 'tango run'.
     """
-    new_include: List[str]
-    if append:
-        new_include = obj.settings.include_package or []
-    else:
-        new_include = []
-    for package in packages:
-        if package not in new_include:
-            new_include.append(package)
-    obj.settings.include_package = new_include
-    if validate:
-        for package in obj.settings.include_package:
-            try:
-                import_module_and_submodules(package)
-            except (ModuleNotFoundError, ImportError):
-                raise click.ClickException(f"Failed to import '{package}'")
-    return obj.settings
+    pass
 
 
 @set_setting.command(**_CLICK_COMMAND_DEFAULTS)
@@ -528,8 +477,7 @@ def log_level(obj: SettingsObject, level: str) -> TangoGlobalSettings:
     """
     Set the log level.
     """
-    obj.settings.log_level = level.lower()
-    return obj.settings
+    pass
 
 
 @set_setting.command(**_CLICK_COMMAND_DEFAULTS)
@@ -542,8 +490,7 @@ def file_friendly_logging(obj: SettingsObject, value: bool) -> TangoGlobalSettin
     """
     Toggle file friendly logging mode.
     """
-    obj.settings.file_friendly_logging = value
-    return obj.settings
+    pass
 
 
 @set_setting.command(**_CLICK_COMMAND_DEFAULTS)
@@ -556,8 +503,7 @@ def multiprocessing_start_method(obj: SettingsObject, start_method: str) -> Tang
     """
     Set the Python multiprocessing start method.
     """
-    obj.settings.multiprocessing_start_method = start_method
-    return obj.settings
+    pass
 
 
 @set_setting.command(**_CLICK_COMMAND_DEFAULTS)
@@ -574,21 +520,7 @@ def env(obj: SettingsObject, key: str, value: str) -> TangoGlobalSettings:
     """
     Add or update an environment variable.
     """
-    from tango.common.aliases import EnvVarNames
-
-    # These environment variables should not be set this way since they'll be ignored.
-    blocked_env_variable_names = EnvVarNames.values()
-
-    if key in blocked_env_variable_names:
-        raise click.ClickException(
-            f"Cannot add environment variable '{key}' to settings. "
-            f"Please set the corresponding settings field instead."
-        )
-
-    if obj.settings.environment is None:
-        obj.settings.environment = {}
-    obj.settings.environment[key] = value
-    return obj.settings
+    pass
 
 
 def _run(

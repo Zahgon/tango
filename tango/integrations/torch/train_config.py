@@ -143,46 +143,25 @@ class TrainConfig:
         """
         The default ``torch`` device for the current worker.
         """
-        if self._worker_local_default_device is not None:
-            return self._worker_local_default_device
-        else:
-            if self.devices:
-                device_id = self.devices[self.worker_id]
-                if device_id >= 0:
-                    device = torch.device(f"cuda:{device_id}")
-                else:
-                    device = torch.device("cpu")
-            elif torch.cuda.is_available():
-                device = torch.device("cuda")
-            else:
-                device = torch.device("cpu")
-            self._worker_local_default_device = device
-            return device
+        pass
 
     @property
     def device_type(self) -> str:
-        if self._device_type is None:
-            device_type = (
-                "cpu" if self.worker_local_default_device == torch.device("cpu") else "cuda"
-            )
-            self._device_type = device_type
-            return device_type
-        else:
-            return self._device_type
+        pass
 
     @property
     def is_local_main_process(self) -> bool:
         """
         Whether the local process is the main distributed worker.
         """
-        return self.worker_id == 0
+        pass
 
     @property
     def state_path(self) -> Path:
         """
         The path to the latest state checkpoint file.
         """
-        return self.work_dir / "checkpoint_state_latest"
+        pass
 
     @property
     def best_state_path(self) -> Path:
@@ -190,14 +169,14 @@ class TrainConfig:
         The path to the best state checkpoint file according to the validation metric or training
         loss (if no validation split is given).
         """
-        return self.work_dir / "checkpoint_state_best"
+        pass
 
     def state_path_for_step(self, step: int) -> Path:
         return self.work_dir / f"checkpoint_state_step{step + 1}"
 
     @property
     def final_weights_path(self) -> Path:
-        return self.work_dir / "weights.pt"
+        pass
 
     def should_log_this_step(self, step: int) -> bool:
         assert self.train_steps is not None

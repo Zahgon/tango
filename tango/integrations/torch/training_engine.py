@@ -48,9 +48,7 @@ class TrainingEngine(Registrable):
             self.lr_scheduler = self._construct_lr_scheduler(lr_scheduler)
 
     def _construct_model(self, model: Union[Model, Lazy[Model]]) -> Model:
-        if isinstance(model, Lazy):
-            model = model.construct()
-        return model.to(self.train_config.worker_local_default_device)
+        pass
 
     def _construct_optimizer(self, optimizer: Lazy[Optimizer]) -> Optimizer:
         optimizer: Optimizer = optimizer.construct(params=self.model.parameters())
@@ -180,13 +178,7 @@ class TorchTrainingEngine(TrainingEngine):
         super().__init__(train_config, model, optimizer, lr_scheduler=lr_scheduler)
 
     def _construct_model(self, model: Union[Model, Lazy[Model]]) -> Model:
-        if isinstance(model, Lazy):
-            model = model.construct()
-        model.to(self.train_config.worker_local_default_device)
-        # Wrap model with DDP wrapper.
-        if self.train_config.is_distributed:
-            model = cast(Model, nn.parallel.DistributedDataParallel(model))
-        return model
+        pass
 
     def forward_train(
         self, micro_batch: Dict[str, Any], micro_batch_idx: int, num_micro_batches: int

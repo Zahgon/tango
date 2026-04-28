@@ -121,69 +121,7 @@ def add_soft_prompt(
 
     def new_forward(*args, **kwargs):
         # Massage the input to include the prompt
-        if kwargs.get("past_key_values") is not None:
-            # If we have already been running this model, we don't need to do anything with the prefix now.
-            return old_forward(*args, **kwargs)
-        if kwargs.get("encoder_outputs") is not None:
-            # For encoder/decoder models, this runs only on the encoder. If we already have encoder outputs,
-            # we don't have to do anything.
-            return old_forward(*args, **kwargs)
-
-        inputs_embeds: Optional[torch.Tensor] = None
-        input_ids = kwargs.pop("input_ids", None)
-        if input_ids is not None:
-            inputs_embeds = original_embedding(input_ids)
-
-        inputs_embeds = kwargs.get("inputs_embeds", inputs_embeds)
-        if inputs_embeds is not None:
-            kwargs["inputs_embeds"] = torch.cat(
-                [prompt_embedding.expand(inputs_embeds.size(0), -1, -1), inputs_embeds], dim=1
-            )
-
-        patch_tensor(kwargs, "labels")
-        patch_tensor(kwargs, "attention_mask", 1)
-        patch_tensor(kwargs, "token_type_ids")
-        patch_tensor_with_indices(kwargs, "position_ids", prompt_length)
-
-        # Run the model
-        result = old_forward(*args, **kwargs)
-
-        # Massage the output to look like the prompt was never there
-        unpatch_tensor = lambda t: t[:, prompt_length:]  # noqa: E731
-        unpatch_attention_tensor = lambda t: t[:, :, prompt_length:]  # noqa: E731
-        unpatch_kv_tensor = unpatch_attention_tensor
-        if isinstance(result, CausalLMOutputWithCrossAttentions):
-            if result.logits is not None:
-                result.logits = unpatch_tensor(result.logits)
-            if result.hidden_states is not None:
-                result.hidden_states = tuple(map(unpatch_tensor, result.hidden_states))
-            if result.attentions is not None:
-                result.attentions = tuple(map(unpatch_attention_tensor, result.attentions))
-            if result.cross_attentions is not None:
-                result.cross_attentions = tuple(
-                    map(unpatch_attention_tensor, result.cross_attentions)
-                )
-            return result
-        elif isinstance(result, Seq2SeqModelOutput):
-            if result.last_hidden_state is not None:
-                result.last_hidden_state = unpatch_tensor(result.last_hidden_state)
-            if result.past_key_values is not None:
-                result.past_key_values = tuple(map(unpatch_kv_tensor, result.past_key_values))
-            if result.encoder_hidden_states is not None:
-                result.hidden_states = tuple(map(unpatch_tensor, result.hidden_states))
-            if result.encoder_attentions is not None:
-                result.attentions = tuple(map(unpatch_attention_tensor, result.attentions))
-            if result.cross_attentions is not None:
-                result.cross_attentions = tuple(
-                    map(unpatch_attention_tensor, result.cross_attentions)
-                )
-            return result
-        else:
-            logger.warning(
-                "Unexpected result type from the transformer in soft_prompt_transformer: `%s`",
-                result.__class__,
-            )
-            return result
+        pass
 
     model.forward = new_forward  # type: ignore
 
@@ -194,32 +132,7 @@ def add_soft_prompt(
         old_generate = model.generate
 
         def new_generate(*args, **kwargs):
-            args = (model,) + args
-            ba = _get_bound_args_with_decorators(old_generate, *args, **kwargs)
-            del ba.arguments["self"]
-
-            if "encoder_outputs" in ba.arguments:
-                # For encoder/decoder models, this runs only on the encoder. If we already have encoder outputs,
-                # we don't have to do anything.
-                return old_generate(*ba.args, **ba.kwargs)
-
-            inputs_embeds: Optional[torch.Tensor] = None
-            inputs = ba.arguments.pop("inputs", None)
-            if inputs is not None:
-                inputs_embeds = original_embedding(inputs)
-
-            inputs_embeds = ba.arguments.pop("inputs_embeds", inputs_embeds)
-            if inputs_embeds is not None:
-                inputs_embeds = torch.cat(
-                    [prompt_embedding.expand(inputs_embeds.size(0), -1, -1), inputs_embeds], dim=1
-                )
-
-            assert callable(model.get_encoder)
-            encoder = model.get_encoder()
-            kwargs = ba.kwargs
-            kwargs["encoder_outputs"] = encoder(inputs_embeds=inputs_embeds, return_dict=True)
-
-            return old_generate(*ba.args, **kwargs)
+            pass
 
         model.generate = new_generate  # type: ignore
 
@@ -234,14 +147,7 @@ def _with_soft_prompt(
 ) -> Model:
     """To initialize a soft-prompt model as a Registrable (i.e., to use it from a config file), we need a variant
     of this function that returns the resulting model. This is that variant."""
-    add_soft_prompt(
-        model,
-        prompt_length,
-        only_prompt_is_trainable=only_prompt_is_trainable,
-        initialize_from_top_embeddings=initialize_from_top_embeddings,
-        random_seed=random_seed,
-    )
-    return model
+    pass
 
 
 Model.register("transformers::with_soft_prompt")(_with_soft_prompt)  # type: ignore

@@ -93,14 +93,7 @@ _SUFFIXES: Dict[Callable, str] = {
 
 
 def _open_compressed(filename: PathOrStr, mode: str) -> IO:
-    open_fn: Callable
-    filename = str(filename)
-    for open_fn, suffix in _SUFFIXES.items():
-        if len(suffix) > 0 and filename.endswith(suffix):
-            break
-    else:
-        open_fn = open
-    return open_fn(filename, mode)
+    pass
 
 
 @Format.register("dill")
@@ -209,46 +202,11 @@ class JsonFormat(Format[T], Generic[T]):
 
     @staticmethod
     def _encoding_fallback(unencodable: Any):
-        try:
-            import torch
-
-            if isinstance(unencodable, torch.Tensor):
-                if len(unencodable.shape) == 0:
-                    return unencodable.item()
-                else:
-                    raise TypeError(
-                        "Tensors must have 1 element and no dimensions to be JSON serializable."
-                    )
-        except ImportError:
-            pass
-
-        if dataclasses.is_dataclass(unencodable):
-            result = dataclasses.asdict(unencodable)
-            module = type(unencodable).__module__
-            qualname = type(unencodable).__qualname__
-            if module == "builtins":
-                result["_dataclass"] = qualname
-            else:
-                result["_dataclass"] = [module, qualname]
-            return result
-
-        raise TypeError(f"Object of type {type(unencodable)} is not JSON serializable")
+        pass
 
     @staticmethod
     def _decoding_fallback(o: Dict) -> Any:
-        if "_dataclass" in o:
-            classname: Union[str, List[str]] = o.pop("_dataclass")
-            if isinstance(classname, list) and len(classname) == 2:
-                module, classname = classname
-                constructor: Callable = importlib.import_module(module)  # type: ignore
-                for item in classname.split("."):
-                    constructor = getattr(constructor, item)
-            elif isinstance(classname, str):
-                constructor = globals()[classname]
-            else:
-                raise RuntimeError(f"Could not parse {classname} as the name of a dataclass.")
-            return constructor(**o)
-        return o
+        pass
 
     def write(self, artifact: T, dir: PathOrStr):
         open_method = _OPEN_FUNCTIONS[self.compress]

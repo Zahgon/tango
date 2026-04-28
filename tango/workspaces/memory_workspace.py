@@ -41,7 +41,7 @@ class MemoryWorkspace(Workspace):
 
     @property
     def step_cache(self) -> StepCache:
-        return default_step_cache
+        pass
 
     def step_info(self, step_or_unique_id: Union[Step, str]) -> StepInfo:
         unique_id = (
@@ -103,12 +103,7 @@ class MemoryWorkspace(Workspace):
         Get Step unique id from the user and remove the step information from memory cache
         :raises KeyError: If no step with the unique name found in the cache dir
         """
-        try:
-            step_info = self.step_info(step_unique_id)
-            del self.unique_id_to_info[step_unique_id]
-            del self.step_cache[step_info]
-        except KeyError:
-            raise KeyError(f"{step_unique_id} step info not found, step cache cannot be deleted")
+        pass
 
     def register_run(self, targets: Iterable[Step], name: Optional[str] = None) -> Run:
         if name is None:
@@ -123,7 +118,7 @@ class MemoryWorkspace(Workspace):
         return run
 
     def registered_runs(self) -> Dict[str, Run]:
-        return copy.deepcopy(self.runs)
+        pass
 
     def registered_run(self, name: str) -> Run:
         return copy.deepcopy(self.runs[name])

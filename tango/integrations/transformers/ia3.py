@@ -112,19 +112,7 @@ class WithIA3(nn.Module):
             setattr(self, ia3_param_names, nn.Parameter(torch.ones(self.out_features, 1)))  # type: ignore
 
     def scale_by_ia3(self, x):
-        ia3_params = getattr(self, self.ia3_param_names)
-
-        if ia3_params.requires_grad:
-            if self.unfuse_size is not None:
-                # non_q means k and v
-                q, non_q = x[:, :, : self.unfuse_size], x[:, :, self.unfuse_size :]  # type: ignore
-                ia3_params = getattr(self, self.ia3_param_names)
-                non_q = non_q * ia3_params.flatten()
-                x = torch.cat([q, non_q], dim=2)
-            else:
-                x = x * ia3_params.flatten()
-
-        return x
+        pass
 
 
 class LinearWithIA3(WithIA3):
@@ -155,8 +143,7 @@ class LinearWithIA3(WithIA3):
         self.bias = linear_layer.bias
 
     def forward(self, x):
-        x = F.linear(x, self.weight, self.bias)
-        return self.scale_by_ia3(x)
+        pass
 
 
 class Conv1DWithIA3(WithIA3):
@@ -189,11 +176,7 @@ class Conv1DWithIA3(WithIA3):
 
     def forward(self, x):
         # copied and pasted from the original Conv1D implemnetation
-        size_out = x.size()[:-1] + (self.out_features,)
-        x = torch.addmm(self.bias, x.view(-1, x.size(-1)), self.weight)
-        x = x.view(size_out)  # ... * self.nf
-
-        return self.scale_by_ia3(x)
+        pass
 
 
 def modify_with_ia3(

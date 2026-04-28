@@ -31,7 +31,7 @@ def _handle_sigterm(sig, frame):
 
 
 def install_sigterm_handler():
-    signal.signal(signal.SIGTERM, _handle_sigterm)
+    pass
 
 
 _extra_imported_modules: Set[str] = set()
@@ -121,8 +121,7 @@ def import_module_and_submodules(
                 new_hook = sys.excepthook
 
                 def excepthook_wrapper(exctype, value, traceback):
-                    excepthook(exctype, value, traceback)
-                    new_hook(exctype, value, traceback)
+                    pass
 
                 sys.excepthook = excepthook_wrapper
 
@@ -251,11 +250,7 @@ def threaded_generator(g, queue_size: int = 16):
     sentinel = object()
 
     def fill_queue():
-        try:
-            for value in g:
-                q.put(value)
-        finally:
-            q.put(sentinel)
+        pass
 
     thread = Thread(name=repr(g), target=fill_queue, daemon=True)
     thread.start()

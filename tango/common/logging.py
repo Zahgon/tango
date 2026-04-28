@@ -171,10 +171,7 @@ class LevelFilter(logging.Filter):
         super().__init__(name)
 
     def filter(self, record):
-        if self.min_level is not None:
-            return self.min_level <= record.levelno <= self.max_level
-        else:
-            return record.levelno <= self.max_level
+        pass
 
 
 class CliFilter(logging.Filter):
@@ -182,10 +179,7 @@ class CliFilter(logging.Filter):
         self.filter_out = filter_out
 
     def filter(self, record):
-        if self.filter_out:
-            return record.name != "tango.__main__"
-        else:
-            return record.name == "tango.__main__"
+        pass
 
 
 class WorkerLogFilter(logging.Filter):
@@ -194,9 +188,7 @@ class WorkerLogFilter(logging.Filter):
         self._rank = rank
 
     def filter(self, record):
-        if self._rank != -1:
-            record.msg = f"[rank {self._rank}] {record.msg}"
-        return True
+        pass
 
 
 class PrefixLogFilter(logging.Filter):
@@ -205,15 +197,7 @@ class PrefixLogFilter(logging.Filter):
         self._prefix = prefix
 
     def filter(self, record):
-        if not isinstance(record.msg, str):
-            return True
-        if record.name == "tango.__main__":
-            from rich.markup import escape
-
-            record.msg = escape(f"[{self._prefix}] ") + record.msg
-        else:
-            record.msg = f"[{self._prefix}] {record.msg}"
-        return True
+        pass
 
 
 class LogRecordStreamHandler(socketserver.StreamRequestHandler):
@@ -232,29 +216,13 @@ class LogRecordStreamHandler(socketserver.StreamRequestHandler):
         followed by the LogRecord in pickle format. Logs the record
         according to whatever policy is configured locally.
         """
-        while True:
-            chunk = self.connection.recv(4)
-            if len(chunk) < 4:
-                break
-            slen = struct.unpack(">L", chunk)[0]
-            chunk = self.connection.recv(slen)
-            while len(chunk) < slen:
-                chunk = chunk + self.connection.recv(slen - len(chunk))
-            obj = self.unPickle(chunk)
-            record = logging.makeLogRecord(obj)
-            self.handleLogRecord(record)
+        pass
 
     def unPickle(self, data):
-        return pickle.loads(data)
+        pass
 
     def handleLogRecord(self, record):
-        name = record.name
-        logger = logging.getLogger(name)
-        # N.B. EVERY record gets logged. This is because Logger.handle
-        # is normally called AFTER logger-level filtering. If you want
-        # to do filtering, do it at the client end to save wasting
-        # cycles and network bandwidth!
-        logger.handle(record)
+        pass
 
 
 class LogRecordSocketReceiver(socketserver.ThreadingTCPServer):
@@ -273,12 +241,7 @@ class LogRecordSocketReceiver(socketserver.ThreadingTCPServer):
         self.timeout = 0.2
 
     def serve_until_stopped(self):
-        import select
-
-        while not self.abort:
-            rd, _, _ = select.select([self.socket.fileno()], [], [], self.timeout)
-            if rd:
-                self.handle_request()
+        pass
 
 
 _LOGGING_PREFIX: str = os.environ.get(EnvVarNames.LOGGING_PREFIX.value, "")
@@ -330,67 +293,19 @@ class RichHandler(logging.Handler):
         self.show_path = show_path
 
     def emit(self, record: logging.LogRecord) -> None:
-        if isinstance(record.msg, (Syntax, Table)):
-            self.console.print(Padding(record.msg, (1, 0, 1, 1)))
-        elif hasattr(record.msg, "__rich__") or hasattr(record.msg, "__rich_console__"):
-            self.console.print(record.msg)
-        else:
-            message = self.format(record)
-            message_renderable = self.render_message(record, message)
-            log_renderable = self.render(record=record, message_renderable=message_renderable)
-            try:
-                self.console.print(log_renderable)
-            except Exception:
-                self.handleError(record)
+        pass
 
     def render_message(self, record: logging.LogRecord, message: str) -> ConsoleRenderable:
-        use_markup = getattr(record, "markup", self.markup)
-        message_text = Text.from_markup(message) if use_markup else Text(message)
-        if self.show_path and record.exc_info is None:
-            message_text.end = " "
-
-        highlighter = getattr(record, "highlighter", self.highlighter)
-        if highlighter:
-            message_text = highlighter(message_text)
-
-        if self.keywords is None:
-            self.keywords = self.KEYWORDS
-
-        if self.keywords:
-            message_text.highlight_words(self.keywords, "logging.keyword")
-
-        return message_text
+        pass
 
     def get_time_text(self, record: logging.LogRecord) -> Text:
-        log_time = datetime.fromtimestamp(record.created)
-        time_str: str
-        if callable(self.time_format):
-            time_str = self.time_format(log_time)
-        else:
-            time_str = log_time.strftime(self.time_format)
-        return Text(time_str, style="log.time", end=" ")
+        pass
 
     def get_level_text(self, record: logging.LogRecord) -> Text:
-        level_name = record.levelname
-        level_text = Text.styled(level_name.ljust(8), f"logging.level.{level_name.lower()}")
-        level_text.style = "log.level"
-        level_text.end = " "
-        return level_text
+        pass
 
     def get_path_text(self, record: logging.LogRecord, length_so_far: int) -> Text:
-        path = Path(record.pathname)
-        for package_root in sys.path:
-            try:
-                path = path.relative_to(Path(package_root))
-                break
-            except ValueError:
-                continue
-        text = f"{path}:{record.lineno}"
-        length_after_wrap = length_so_far % self.console.width
-        return Text(
-            text.rjust(self.console.width - length_after_wrap - 3),
-            style="log.path",
-        )
+        pass
 
     def render(
         self,
@@ -398,21 +313,7 @@ class RichHandler(logging.Handler):
         record: logging.LogRecord,
         message_renderable: ConsoleRenderable,
     ) -> ConsoleRenderable:
-        components: List[ConsoleRenderable] = []
-        if self.show_time:
-            components.append(self.get_time_text(record))
-        if self.show_level:
-            components.append(self.get_level_text(record))
-        components.append(message_renderable)
-        if self.show_path and record.exc_info is None:
-            try:
-                length_so_far = sum(len(x) for x in components)  # type: ignore
-            except TypeError:
-                pass
-            else:
-                components.append(self.get_path_text(record, length_so_far))
-
-        return Group(*components)
+        pass
 
 
 def get_handler(

@@ -122,52 +122,7 @@ def tokenize_data(
 
     def preprocess_function(examples):
         # remove pairs where at least one record is None
-        inputs, targets = [], []
-        input_lengths = []
-        for i in range(len(examples[source_field])):
-            if examples[source_field][i] is not None and examples[target_field][i] is not None:
-                if not concat_source_target:
-                    inputs.append(examples[source_field][i])
-                    targets.append(examples[target_field][i])
-                else:
-                    text = (
-                        examples[source_field][i]
-                        + tokenizer.sep_token
-                        + examples[target_field][i]
-                        + tokenizer.eos_token
-                    )
-                    inputs.append(text)
-                    targets.append(text)
-                    input_lengths.append(len(examples[source_field][i]))
-
-        model_inputs = tokenizer(
-            inputs, max_length=max_source_length, padding=padding, truncation=True
-        )
-
-        if not concat_source_target:
-            # Setup the tokenizer for targets
-            with tokenizer.as_target_tokenizer():
-                labels = tokenizer(
-                    targets, max_length=max_target_length, padding=padding, truncation=True
-                )
-        else:
-            labels = {"input_ids": []}
-            for input_ids in model_inputs["input_ids"]:
-                label_start_idx = input_ids.index(tokenizer.sep_token_id)
-                label_ids = [-100] * len(input_ids)
-                label_ids[label_start_idx + 1 :] = input_ids[label_start_idx + 1 :]
-                labels["input_ids"].append(label_ids)
-
-        # If we are padding here, replace all tokenizer.pad_token_id in the labels by -100
-        # when we want to ignore padding in the loss.
-        if padding == "max_length" and ignore_pad_token_for_loss:
-            labels["input_ids"] = [
-                [(lb if lb != tokenizer.pad_token_id else -100) for lb in label]
-                for label in labels["input_ids"]
-            ]
-
-        model_inputs["labels"] = labels["input_ids"]
-        return model_inputs
+        pass
 
     data = data.map(
         preprocess_function,

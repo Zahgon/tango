@@ -151,9 +151,4 @@ class RangeOutput(Step):
 
 
 def _worker_function(worker_id: int):
-    common_logging.initialize_worker_logging(worker_id)
-    logger = logging.getLogger(MultiprocessingStep.__name__)
-    logger.info("Hello from worker %d!", worker_id)
-    common_logging.cli_logger.info("Hello from the cli logger in worker %d!", worker_id)
-    for _ in Tqdm.tqdm(list(range(10)), desc="progress from worker", disable=worker_id > 0):
-        time.sleep(0.1)
+    pass
